@@ -2,7 +2,7 @@
 // Literal constants folded by the compiler: log2 of a literal in Q16 and a
 // literal in Q31. No tables and no floating point reach the device: each is
 // evaluated at compile time where it is used.
-#include <opxy/types.hpp>
+#include <opxy/core/Types.hpp>
 
 namespace dust {
 namespace lit {

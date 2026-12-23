@@ -67,16 +67,16 @@ int main() {
         input.amp.attack = input.amp.decay = input.amp.sustain = input.amp.release = envelope_unavailable;
         input.elapsed = 17;   // 60 frames a second
         flicker::display_reset(state);
-        flicker::display(state, input, frame);
+        flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         if (hit >= 0) {
             input.note_serial = 1;
             input.held_notes = 1;
             const int frames = hit * 60 / 1000;
             for (int f = 0; f < frames; ++f) {
-                flicker::display(state, input, frame);
+                flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                 input.note_serial = 1;
             }
-            flicker::display(state, input, frame);
+            flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         }
         dump(stdout);
     }

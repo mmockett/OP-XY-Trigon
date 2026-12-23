@@ -6,8 +6,8 @@
 // are written through constexpr helpers, which the compiler folds; no
 // floating point reaches the device. No left shift of a value that may be
 // negative, and no sum that can pass the Q31 range.
-#include <opxy/q31.hpp>
-#include <opxy/audio.hpp>
+#include <opxy/math/Q31.hpp>
+#include <opxy/hardware/AudioFormat.hpp>
 #include "tables.h"
 #include "units.h"
 

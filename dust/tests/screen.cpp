@@ -115,11 +115,11 @@ unsigned peak = 0;   // the most nodes any one frame changes
 void hit(unsigned frames, unsigned& moving, double& churn, const char* when, bool check) {
     dust::display_reset(state);
     std::memset(&frame, 0, sizeof frame);
-    dust::display(state, input, frame);
+    dust::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
     before = frame;
     // at rest nothing changes
     for (int k = 0; k < 3; ++k) {
-        dust::display(state, input, frame);
+        dust::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         if (changed()) { std::printf("%s: the screen moves at rest\n", when); ++failures; break; }
     }
     input.note_serial += 1;
@@ -128,7 +128,7 @@ void hit(unsigned frames, unsigned& moving, double& churn, const char* when, boo
     moving = 0;
     for (unsigned t = 0; t < frames; ++t) {
         if (t == 4) { input.held_notes = 0; input.note_off_serial += 1; }
-        dust::display(state, input, frame);
+        dust::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         if (!valid(frame)) { std::printf("%s frame %u: invalid\n", when, t); ++failures; }
         if (check) check_paths(frame, when);
         const unsigned n = changed();
@@ -153,7 +153,7 @@ int main() {
                     set(m, c, s / 4);
                     input.pad[0] = static_cast<opxy::i8>(tune);
                     dust::display_reset(state);
-                    dust::display(state, input, frame);
+                    dust::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                     for (int i = 0; i < 4; ++i) {
                         shown(frame.texts[4 + i], frame.texts[4 + i].scale);
                         titles.insert(frame.texts[i].chars);
@@ -173,7 +173,7 @@ int main() {
                 input.pad[2] = static_cast<opxy::i8>(k * 101 / 63);          // TRK, then percent + 1 (SDK 1.15)
                 input.pad[3] = static_cast<opxy::i8>((63 - k) * 101 / 63);
                 dust::display_reset(state);
-                dust::display(state, input, frame);
+                dust::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                 for (int i = 0; i < 4; ++i) {
                     shown(frame.texts[4 + i], frame.texts[4 + i].scale);
                     titles.insert(frame.texts[i].chars);
@@ -201,7 +201,7 @@ int main() {
         input.level = -6;
         input.choices[1] = 1;
         dust::display_reset(state);
-        dust::display(state, input, frame);
+        dust::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         const char* want[4] = {"kick", "1", "-40", "-6dB"};
         const char* title[4] = {"machine", "choke", "pan", "level"};
         for (int i = 0; i < 4; ++i) {
@@ -223,7 +223,7 @@ int main() {
         input.pad[2] = 0;
         input.pad[3] = 101;   // 100: percent + 1
         dust::display_reset(state);
-        dust::display(state, input, frame);
+        dust::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         const char* want2[4] = {"+7", "0dB", "TRK", "100"};
         const char* title2[4] = {"tune", "tone", "fx i", "fx ii"};
         for (int i = 0; i < 4; ++i) {
@@ -252,14 +252,14 @@ int main() {
                     std::snprintf(when, sizeof when, "%s %s %d", dust::view::names[m], s < 8 ? dust::view::titles8[s] : s == 8 ? "tune" : "tone", v);
                     dust::display_reset(state);
                     std::memset(&frame, 0, sizeof frame);
-                    dust::display(state, input, frame);
+                    dust::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                     if (!valid(frame)) { std::printf("%s: invalid at rest\n", when); ++failures; }
                     check_paths(frame, when);
                     input.note_serial += 1;
                     static const int at[12] = {1, 2, 3, 5, 8, 12, 18, 26, 36, 50, 70, 100};
                     int f = 0;
                     for (int k = 0; k < 12; ++k) {
-                        for (; f < at[k]; ++f) dust::display(state, input, frame);
+                        for (; f < at[k]; ++f) dust::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                         if (!valid(frame)) { std::printf("%s: invalid frame %d\n", when, f); ++failures; }
                         check_paths(frame, when);
                         ++checked;
@@ -328,11 +328,11 @@ int main() {
         for (int i = 0; i < 8; ++i) c[i] = defaults(0, i);
         set(0, c, 0);
         dust::display_reset(state);
-        dust::display(state, input, frame);
+        dust::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         before = frame;
         input.held_notes = 2;
         input.note_off_serial += 1;
-        dust::display(state, input, frame);
+        dust::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         if (changed()) { std::printf("FAIL another key's notes move the screen\n"); ++failures; }
     }
     if (failures) { std::printf("%d failures\n", failures); return 1; }

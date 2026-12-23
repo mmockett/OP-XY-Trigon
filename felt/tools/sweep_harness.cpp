@@ -64,7 +64,7 @@ int main() {
         for (int f = 0; f < 120; ++f) {
             if (f == 1) input.note_serial = 1;
             if (f == 60) input.shift = 1;
-            felt::display(state, input, frame);
+            felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
             hd = fnv(hd, &frame, sizeof frame);
         }
         std::printf("%u %08x %08x %u\n", count++, h, hd, blocks);

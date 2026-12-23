@@ -50,7 +50,7 @@ int main() {
                 input.line = 1;
             }
             if (f >= 110) { input.shift = 1; input.pan = -35; input.level = -7; input.pad[2] = 34; input.pad[3] = 101; }
-            flicker::display(state, input, frame);
+            flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
             ok = ok && valid(frame);
             h = hash(h, &frame, sizeof frame);
         }

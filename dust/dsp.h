@@ -4,8 +4,8 @@
 // and times are held as log2 values (Q16, 65536 an octave) and turned into
 // coefficients through a table of powers of two. Shifts of signed values
 // go through unsigned arithmetic (shl), so nothing here is undefined.
-#include <opxy/q31.hpp>
-#include <opxy/audio.hpp>
+#include <opxy/math/Q31.hpp>
+#include <opxy/hardware/AudioFormat.hpp>
 #include "lit.h"
 #include "tables.h"
 

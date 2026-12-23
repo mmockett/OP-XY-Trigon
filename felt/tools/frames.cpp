@@ -67,13 +67,13 @@ int main() {
         input.amp.attack = input.amp.decay = input.amp.sustain = input.amp.release = envelope_unavailable;
         input.elapsed = 17;   // 60 frames a second
         felt::display_reset(state);
-        felt::display(state, input, frame);
+        felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         if (hit >= 0) {
             input.note_serial = 1;
             input.held_notes = 1;
             const int frames = hit * 60 / 1000;
-            for (int f = 0; f < frames; ++f) felt::display(state, input, frame);
-            felt::display(state, input, frame);
+            for (int f = 0; f < frames; ++f) felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
+            felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         }
         dump(stdout);
     }

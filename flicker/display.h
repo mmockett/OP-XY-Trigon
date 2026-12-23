@@ -2,8 +2,8 @@
 // FLICKER's screen: a strip of 16 mm sound film lying on an isometric slat
 // under a small gate (art.h, panel.svg.fragment), its soundtrack drawn with
 // the selected key's sound.
-#include <opxy/draw.hpp>
-#include <opxy/page_header.hpp>
+#include <opxy/ui/Drawing.hpp>
+#include <opxy/ui/PageHeader.hpp>
 #include "art.h"
 #include "units.h"
 

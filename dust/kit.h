@@ -2,7 +2,7 @@
 // DUST's kit: fifteen hits from one soul 45, the record player's eight
 // controls on every one, and the 24 keys' default sounds (keys 53..76, laid
 // out as stock's drum kits are).
-#include <opxy/types.hpp>
+#include <opxy/core/Types.hpp>
 
 namespace dust {
 namespace kit {

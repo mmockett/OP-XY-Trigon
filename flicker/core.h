@@ -3,7 +3,7 @@
 // kind): each of the 24 keys holds one of twelve drawings on a 16 mm film's
 // optical soundtrack and its eight controls, and on Shift its own mixer
 // channel and two pad controls, TUNE and SLIT.
-#include <opxy/audio.hpp>
+#include <opxy/hardware/AudioFormat.hpp>
 #include "kit.h"
 #include "models.h"
 

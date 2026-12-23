@@ -1,8 +1,8 @@
 #pragma once
 // FELT's screen: the prepared strings as an isometric plate (art.h,
 // panel.svg.fragment), drawn for the selected key's model and controls.
-#include <opxy/draw.hpp>
-#include <opxy/page_header.hpp>
+#include <opxy/ui/Drawing.hpp>
+#include <opxy/ui/PageHeader.hpp>
 #include "art.h"
 #include "shape.h"
 

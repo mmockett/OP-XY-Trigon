@@ -1,8 +1,8 @@
 #pragma once
 // DUST's screen: an isometric record deck (art.h, panel.svg.fragment), drawn
 // from the selected key's controls and played by its hits.
-#include <opxy/draw.hpp>
-#include <opxy/page_header.hpp>
+#include <opxy/ui/Drawing.hpp>
+#include <opxy/ui/PageHeader.hpp>
 #include "art.h"
 #include "record.h"
 

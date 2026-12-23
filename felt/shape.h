@@ -3,7 +3,7 @@
 // moves by the same numbers the sound does (the screen cannot hear the audio):
 // each model's pitch and damper range as log2 ends (Q16), and the times a
 // gesture takes.
-#include <opxy/types.hpp>
+#include <opxy/core/Types.hpp>
 #include "units.h"
 
 namespace felt {

@@ -75,7 +75,7 @@ inline Pt ring(i32 r, i32 a) {
 const Turn upright = {unit, 0};
 template <class F>
 inline void put(F& f, u32 node, Pt p, i32 scale = unit, Turn t = upright) {
-    place(f, node, p.x, p.y, scale, 0, keep);
+    place(f, node, p.x, p.y, scale, 0, opxy::draw::Paint::keep);
     turn(f, node, t);
 }
 // A reshaping outline: its points (Q10 px about its origin) only when they change.
@@ -94,7 +94,7 @@ inline void reshape(F& f, u32 path, const Pt* pts, Pt origin, u32 shade_) {
         }
         f.paths[path].key = key;
     }
-    place(f, path, origin.x, origin.y, unit, shade_, stroke);
+    place(f, path, origin.x, origin.y, unit, shade_, opxy::draw::Paint::stroke);
 }
 const u32 groove_shade = 1, bar_shade = 2, arm_shade = 3;
 
@@ -271,23 +271,23 @@ inline void display_reset(DisplayState& state) {
     state.age = 1 << 24;
 }
 
-inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) {
-    const u32 m = input.model < rec::MODELS ? input.model : 0;
+inline void display(DisplayState& state, const opxy::KitScreenInput& input, Frame& frame) {
+    const u32 m = input.model() < rec::MODELS ? input.model() : 0;
     i32 r[8], t[8];
     for (u32 i = 0; i < 8; ++i) {
-        const u32 v = input.slots[i] < 0 ? 0u : static_cast<u32>(input.slots[i]) >> 24;
+        const u32 v = input.slots()[i] < 0 ? 0u : static_cast<u32>(input.slots()[i]) >> 24;
         r[i] = static_cast<i32>(v > 127 ? 127 : v);
         t[i] = (r[i] * 8257) >> 10;   // Q10, 127 -> 1024
     }
-    const i32 tune = clampi(input.pad[0], -16, 15);
-    const bool still = input.reduced_motion != 0;
+    const i32 tune = clampi(input.pad(0), -16, 15);
+    const bool still = input.reducedMotion() != 0;
 
     // --- the hit: the selected key's notes only (the platform's serial is the key's)
-    const i32 step = clampi(input.elapsed, 0, 1024);
-    const bool baseline = !state.initialized || state.track != input.track;
-    const bool fresh = !baseline && input.note_serial != state.serial;
-    state.serial = input.note_serial;
-    state.track = input.track;
+    const i32 step = clampi(input.elapsed(), 0, 1024);
+    const bool baseline = !state.initialized || state.track != input.track().firmwareIndex();
+    const bool fresh = !baseline && input.noteSerial() != state.serial;
+    state.serial = input.noteSerial();
+    state.track = input.track().firmwareIndex();
     state.initialized = 1;
     if (baseline || still) state.age = 1 << 24;
     else if (fresh) state.age = 0;
@@ -461,21 +461,21 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
         titles[i] = titles8[i];
         caption(values[i], i, m, r[i]);
     }
-    if (input.shift) {
+    if (input.isShiftHeld()) {
         static const char* const chokes[4] = {"none", "1", "2", "3"};
         char pan[cap], level[cap], sends[2][cap], tune_[cap], tone_[cap];
-        number(pan, input.pan, "");
-        number(level, input.level, "dB");
+        number(pan, input.pan(), "");
+        number(level, input.level(), "dB");
         for (u32 k = 0; k < 2; ++k) {
             // SDK 1.15: 0 follows the track's send (TRK), else the key's percent + 1.
-            const i32 percent = input.pad[2 + k] - 1;
+            const i32 percent = input.pad(2 + k) - 1;
             if (percent >= 0) number(sends[k], percent > 100 ? 100 : percent, "");
             else copy(sends[k], cap, "TRK");
         }
         pad_text(tune_, 0, tune);
-        pad_text(tone_, 1, clampi(input.pad[1], -8, 7));
+        pad_text(tone_, 1, clampi(input.pad(1), -8, 7));
         static const char* const shift_titles[2][4] = {{"MACHINE", "CHOKE", "PAN", "LEVEL"}, {"TUNE", "TONE", "FX I", "FX II"}};
-        const char* const shift_values[2][4] = {{names[m], chokes[input.choices[1] & 3u], pan, level}, {tune_, tone_, sends[0], sends[1]}};
+        const char* const shift_values[2][4] = {{names[m], chokes[input.choice(1) & 3u], pan, level}, {tune_, tone_, sends[0], sends[1]}};
         for (u32 line = 0; line < 2; ++line)
             for (u32 c4 = 0; c4 < 4; ++c4) {
                 titles[4 * line + c4] = shift_titles[line][c4];

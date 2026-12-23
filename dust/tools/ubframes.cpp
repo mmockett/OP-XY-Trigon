@@ -39,7 +39,7 @@ int main() {
             if (f == 5) { input.note_serial = 1; input.held_notes = 1; }
             if (f == 9) { input.held_notes = 0; input.note_off_serial = 1; }
             if (f == 300) { input.shift = 1; input.line = 1; input.shown[0] = 4; }
-            dust::display(state, input, frame);
+            dust::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
             mix(&frame, sizeof frame);
         }
         std::printf("%u %08x %d\n", job, hash, opxy::draw::valid(frame) ? 1 : 0);

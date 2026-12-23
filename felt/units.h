@@ -2,7 +2,7 @@
 // Compile-time helpers shared by the engine and the screen: log2 of a literal
 // in Q16, folded by the compiler. No tables, no floating point at run time:
 // every translation unit may include it without duplicating data.
-#include <opxy/types.hpp>
+#include <opxy/core/Types.hpp>
 
 namespace felt {
 namespace ct {

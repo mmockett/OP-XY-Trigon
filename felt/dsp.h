@@ -5,8 +5,8 @@
 // losses add; amplitudes are Q31. Literals go through constexpr helpers the
 // compiler folds. No left shift ever meets a negative value and no signed sum
 // can pass the 32-bit range (the host and the Blackfin must agree bit for bit).
-#include <opxy/q31.hpp>
-#include <opxy/audio.hpp>
+#include <opxy/math/Q31.hpp>
+#include <opxy/hardware/AudioFormat.hpp>
 #include "tables.h"
 #include "units.h"
 

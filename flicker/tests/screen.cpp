@@ -147,10 +147,10 @@ unsigned peak = 0;
 void hit(unsigned frames, unsigned& moving, double& churn, const char* when, bool check) {
     flicker::display_reset(state);
     std::memset(&frame, 0, sizeof frame);
-    flicker::display(state, input, frame);
+    flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
     before = frame;
     for (int k = 0; k < 3; ++k) {
-        flicker::display(state, input, frame);
+        flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         if (changed()) { std::printf("%s: the screen moves at rest\n", when); ++failures; break; }
     }
     const F rest = frame;
@@ -160,7 +160,7 @@ void hit(unsigned frames, unsigned& moving, double& churn, const char* when, boo
     moving = 0;
     for (unsigned t = 0; t < frames; ++t) {
         if (t == 4) { input.held_notes = 0; input.note_off_serial += 1; }
-        flicker::display(state, input, frame);
+        flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         if (!valid(frame)) { std::printf("%s frame %u: invalid\n", when, t); ++failures; }
         if (check) check_paths(frame, when);
         const unsigned n = changed();
@@ -186,7 +186,7 @@ int main() {
                 std::snprintf(when, sizeof when, "%s %s %d", flicker::view::names[m], flicker::view::labels[m][s], v);
                 flicker::display_reset(state);
                 std::memset(&frame, 0, sizeof frame);
-                flicker::display(state, input, frame);
+                flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                 if (!valid(frame)) { std::printf("%s: invalid\n", when); ++failures; }
                 check_paths(frame, when);
                 measure_texts(when);
@@ -194,7 +194,7 @@ int main() {
                     for (int tune = -16; tune <= 15; ++tune) {
                         input.pad[0] = static_cast<opxy::i8>(tune);
                         flicker::display_reset(state);
-                        flicker::display(state, input, frame);
+                        flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                         if (!valid(frame)) { std::printf("%s tune %d: invalid\n", when, tune); ++failures; }
                         check_paths(frame, when);
                         measure_texts(when);
@@ -207,7 +207,7 @@ int main() {
             set(m, c, 0);
             input.pad[1] = static_cast<opxy::i8>(slit);
             flicker::display_reset(state);
-            flicker::display(state, input, frame);
+            flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
             if (!valid(frame)) { std::printf("%s slit %d: invalid\n", flicker::view::names[m], slit); ++failures; }
         }
         // the Shift rows' captions
@@ -223,7 +223,7 @@ int main() {
                 input.pad[2] = static_cast<opxy::i8>(k * 101 / 63);          // TRK, then percent + 1 (SDK 1.15)
                 input.pad[3] = static_cast<opxy::i8>((63 - k) * 101 / 63);
                 flicker::display_reset(state);
-                flicker::display(state, input, frame);
+                flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                 std::snprintf(when, sizeof when, "%s shift row %u", flicker::view::names[m], row);
                 measure_texts(when);
             }
@@ -240,7 +240,7 @@ int main() {
         input.level = -6;
         input.choices[1] = 1;
         flicker::display_reset(state);
-        flicker::display(state, input, frame);
+        flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         const char* want[4] = {"swp", "1", "-40", "-6dB"};
         const char* title[4] = {"machine", "choke", "pan", "level"};
         for (int i = 0; i < 4; ++i) {
@@ -260,7 +260,7 @@ int main() {
         input.pad[2] = 0;
         input.pad[3] = 101;   // 100: percent + 1
         flicker::display_reset(state);
-        flicker::display(state, input, frame);
+        flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         const char* want2[4] = {"+7", "-3", "TRK", "100"};
         for (int i = 0; i < 4; ++i) {
             if (std::strcmp(frame.texts[4 + i].chars, want2[i])) { std::printf("FAIL shift row 2 shows '%s' for '%s'\n", frame.texts[4 + i].chars, want2[i]); ++failures; }
@@ -272,14 +272,14 @@ int main() {
             set(mm, c, 0);
             input.shift = 1;
             flicker::display_reset(state);
-            flicker::display(state, input, frame);
+            flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
             if (std::strcmp(frame.texts[4].chars, flicker::view::names[mm])) { std::printf("FAIL model %u's name reads '%s'\n", mm, frame.texts[4].chars); ++failures; }
             measure_texts("a model's name");
         }
         set(7, c, 0);
         input.shift = 1;
         flicker::display_reset(state);
-        flicker::display(state, input, frame);
+        flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         if (std::strcmp(frame.texts[4].chars, "orn")) { std::printf("FAIL ornament's name reads '%s'\n", frame.texts[4].chars); ++failures; }
     }
 
@@ -298,7 +298,7 @@ int main() {
                     set(m, c, 0);
                     flicker::display_reset(state);
                     std::memset(&frame, 0, sizeof frame);
-                    flicker::display(state, input, frame);
+                    flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                     // (DOT's GAP spaces its echoes: with none, as its default has, it has nothing to space)
                     const bool gapless = m == 4 && s == 4 && flicker::kit::model[m].defaults[3] == 0;
                     if (v && !gapless && !std::memcmp(frame.paths[0].points, last.paths[0].points, sizeof frame.paths[0].points) && !std::memcmp(frame.nodes + 12, last.nodes + 12, sizeof(Node) * (F::node_count - 12)) &&
@@ -381,11 +381,11 @@ int main() {
         for (int i = 0; i < 8; ++i) c[i] = flicker::kit::model[0].defaults[i];
         set(0, c, 0);
         flicker::display_reset(state);
-        flicker::display(state, input, frame);
+        flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         before = frame;
         input.held_notes = 2;
         input.note_off_serial += 1;
-        flicker::display(state, input, frame);
+        flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         if (changed()) { std::printf("FAIL another key's notes move the screen\n"); ++failures; }
     }
     // a second note mid-pull carries on from where the film is: nothing jumps
@@ -394,12 +394,12 @@ int main() {
         for (int i = 0; i < 8; ++i) c[i] = flicker::kit::model[0].defaults[i];
         set(0, c, 0);
         flicker::display_reset(state);
-        flicker::display(state, input, frame);
+        flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         input.note_serial += 1;
         opxy::i32 last = frame.nodes[0].x;
         for (int t = 0; t < 90; ++t) {
             if (t == 6 || t == 9) input.note_serial += 1;
-            flicker::display(state, input, frame);
+            flicker::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
             const opxy::i32 x = frame.nodes[0].x;
             // the drawing's node moves left, or wraps back by a whole frame
             // (a frame along the film is pitch_x across the screen)

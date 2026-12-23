@@ -106,11 +106,11 @@ unsigned peak = 0;   // the most nodes any one frame changes
 void hit(unsigned frames, unsigned& moving, double& churn, const char* when, bool check) {
     felt::display_reset(state);
     std::memset(&frame, 0, sizeof frame);
-    felt::display(state, input, frame);
+    felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
     before = frame;
     // at rest nothing changes
     for (int k = 0; k < 3; ++k) {
-        felt::display(state, input, frame);
+        felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         if (changed()) { std::printf("%s: the screen moves at rest\n", when); ++failures; break; }
     }
     input.note_serial += 1;
@@ -119,7 +119,7 @@ void hit(unsigned frames, unsigned& moving, double& churn, const char* when, boo
     moving = 0;
     for (unsigned t = 0; t < frames; ++t) {
         if (t == 4) { input.held_notes = 0; input.note_off_serial += 1; }
-        felt::display(state, input, frame);
+        felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         if (!valid(frame)) { std::printf("%s frame %u: invalid\n", when, t); ++failures; }
         if (check) check_paths(frame, when);
         const unsigned n = changed();
@@ -144,7 +144,7 @@ int main() {
                     set(m, c, s / 4);
                     input.pad[0] = static_cast<opxy::i8>(tune);
                     felt::display_reset(state);
-                    felt::display(state, input, frame);
+                    felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                     for (int i = 0; i < 4; ++i) {
                         values.insert(frame.header[i]);
                         titles.insert(frame.texts[i].chars);
@@ -164,7 +164,7 @@ int main() {
                 input.pad[2] = static_cast<opxy::i8>(k * 101 / 63);          // TRK, then percent + 1 (SDK 1.15)
                 input.pad[3] = static_cast<opxy::i8>((63 - k) * 101 / 63);
                 felt::display_reset(state);
-                felt::display(state, input, frame);
+                felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                 for (int i = 0; i < 4; ++i) {
                     values.insert(frame.header[i]);
                     titles.insert(frame.texts[i].chars);
@@ -191,7 +191,7 @@ int main() {
         input.level = -6;
         input.choices[1] = 1;
         felt::display_reset(state);
-        felt::display(state, input, frame);
+        felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         const char* want[4] = {"thud", "1", "-40", "-6dB"};
         const char* title[4] = {"machine", "choke", "pan", "level"};
         for (int i = 0; i < 4; ++i) {
@@ -213,7 +213,7 @@ int main() {
         input.pad[2] = 0;
         input.pad[3] = 101;   // 100: percent + 1
         felt::display_reset(state);
-        felt::display(state, input, frame);
+        felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         const char* want2[4] = {"+7", "OFF", "TRK", "100"};
         const char* title2[4] = {"tune", "soft", "fx i", "fx ii"};
         for (int i = 0; i < 4; ++i) {
@@ -241,12 +241,12 @@ int main() {
                     std::snprintf(when, sizeof when, "sweep %s %s %d", felt::view::names[m], s < 8 ? felt::view::labels[m][s] : "SOFT", v);
                     felt::display_reset(state);
                     std::memset(&frame, 0, sizeof frame);
-                    felt::display(state, input, frame);
+                    felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                     if (!valid(frame)) { std::printf("%s: invalid at rest\n", when); ++failures; }
                     check_paths(frame, when);
                     input.note_serial += 1;
                     for (int f = 1, k = 0; f <= 40; ++f) {
-                        felt::display(state, input, frame);
+                        felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                         if (f != at[k]) continue;
                         ++k;
                         if (!valid(frame)) { std::printf("%s frame %d: invalid\n", when, f); ++failures; }
@@ -261,7 +261,7 @@ int main() {
             set(0, c, 0);
             input.pad[0] = static_cast<opxy::i8>(v);
             felt::display_reset(state);
-            felt::display(state, input, frame);
+            felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
             if (!valid(frame)) { std::printf("TUNE %d: invalid\n", v); ++failures; }
         }
     }
@@ -280,7 +280,7 @@ int main() {
                     set(m, c, 0);
                     felt::display_reset(state);
                     std::memset(&frame, 0, sizeof frame);
-                    felt::display(state, input, frame);
+                    felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
                     bool moved = false;
                     for (unsigned i = 0; i < F::node_count; ++i) {
                         if (i >= felt::art::header_node && i < felt::art::header_node + 8) continue;
@@ -358,11 +358,11 @@ int main() {
         for (int i = 0; i < 8; ++i) c[i] = felt::kit::model[0].defaults[i];
         set(0, c, 0);
         felt::display_reset(state);
-        felt::display(state, input, frame);
+        felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         before = frame;
         input.held_notes = 2;
         input.note_off_serial += 1;
-        felt::display(state, input, frame);
+        felt::display(state, opxy::KitScreenInput{input, false, {}, {}, {}}, frame);
         if (changed()) { std::printf("FAIL another key's notes move the screen\n"); ++failures; }
     }
     if (failures) { std::printf("%d failures\n", failures); return 1; }

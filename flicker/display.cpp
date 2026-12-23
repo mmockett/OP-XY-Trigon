@@ -783,24 +783,24 @@ inline void display_reset(DisplayState& state) {
     state.drawn = 0;
 }
 
-inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) {
-    const u32 m = input.model < models ? input.model : 0;
+inline void display(DisplayState& state, const opxy::KitScreenInput& input, Frame& frame) {
+    const u32 m = input.model() < models ? input.model() : 0;
     i32 t[8], raw[8];
     for (u32 i = 0; i < 8; ++i) {
-        const u32 r = input.slots[i] < 0 ? 0u : static_cast<u32>(input.slots[i]) >> 24;
+        const u32 r = input.slots()[i] < 0 ? 0u : static_cast<u32>(input.slots()[i]) >> 24;
         raw[i] = static_cast<i32>(r > 127 ? 127 : r);
         t[i] = (raw[i] * 8257) >> 10;   // Q10, 127 -> 1024
     }
-    const i32 tune = clampi(input.pad[0], -16, 15);
-    const i32 slit = clampi(input.pad[1], -8, 7);
-    const bool still = input.reduced_motion != 0;
+    const i32 tune = clampi(input.pad(0), -16, 15);
+    const i32 slit = clampi(input.pad(1), -8, 7);
+    const bool still = input.reducedMotion() != 0;
 
     // --- the pull: the selected key's notes only (the platform's serial is the key's)
-    const i32 dt = clampi(input.elapsed, 0, 1024);
-    const bool baseline = !state.initialized || state.track != input.track;
-    const bool fresh = !baseline && input.note_serial != state.serial;
-    state.serial = input.note_serial;
-    state.track = input.track;
+    const i32 dt = clampi(input.elapsed(), 0, 1024);
+    const bool baseline = !state.initialized || state.track != input.track().firmwareIndex();
+    const bool fresh = !baseline && input.noteSerial() != state.serial;
+    state.serial = input.noteSerial();
+    state.track = input.track().firmwareIndex();
     state.initialized = 1;
     if (baseline) {
         state.age = 1 << 24;
@@ -862,11 +862,11 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
         // the drawing: path p is slot p + 1, so path 0 never comes round
         const u32 p = (k + 3) & 3u;
         place(frame, p, screen_x(start + art::track_x, art::track_y), screen_y(start + art::track_x, art::track_y), unit,
-              dim ? ink_faded + dim - 1 : ink, stroke);
+              dim ? ink_faded + dim - 1 : ink, opxy::draw::Paint::stroke);
         place(frame, art::pic_0 + k, screen_x(start + art::picture_x, art::picture_y), screen_y(start + art::picture_x, art::picture_y), unit,
-              dim < 2 ? frame_shade : frame_faded, stroke);
+              dim < 2 ? frame_shade : frame_faded, opxy::draw::Paint::stroke);
         place(frame, art::perf_0 + k, screen_x(start + art::perf_x, art::perf_y), screen_y(start + art::perf_x, art::perf_y), unit,
-              dim < 2 ? frame_shade : frame_faded, stroke);
+              dim < 2 ? frame_shade : frame_faded, opxy::draw::Paint::stroke);
         // DUST: two specks on each frame, the same on every frame, decided
         // once; the first comes with any DUST and grows, the second joins
         // from 48
@@ -875,7 +875,7 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
             const i32 from_ = j ? 48 : 1;
             if (raw[7] < from_ || dim) { hide(frame, n); continue; }
             const i32 x = start + art::speck_x[j], y = art::speck_y[j];
-            place(frame, n, screen_x(x, y), screen_y(x, y), 560 + (raw[7] - from_) * (j ? 6 : 5), 0, keep);
+            place(frame, n, screen_x(x, y), screen_y(x, y), 560 + (raw[7] - from_) * (j ? 6 : 5), 0, opxy::draw::Paint::keep);
         }
     }
 
@@ -907,10 +907,10 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
                 const i32 cx = static_cast<i32>(k) * art::pitch + art::track_x;
                 const i32 x0 = screen_x(cx, art::track_y) + laid_x(-33 * unit, sy), y0 = screen_y(cx, art::track_y) + laid_y(-33 * unit, sy);
                 const u32 a = art::guide_0ta + 4 * k + 2 * side;
-                place(frame, a, x0, y0, scale, weight, stroke);
+                place(frame, a, x0, y0, scale, weight, opxy::draw::Paint::stroke);
                 turn(frame, a, way);
                 if (second < 0) { hide(frame, a + 1); continue; }
-                place(frame, a + 1, x0 + ((way.cos * second) >> 10), y0 + ((way.sin * second) >> 10), scale, weight, stroke);
+                place(frame, a + 1, x0 + ((way.cos * second) >> 10), y0 + ((way.sin * second) >> 10), scale, weight, opxy::draw::Paint::stroke);
                 turn(frame, a + 1, way);
             }
         }
@@ -929,13 +929,13 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
         }
         const i32 x = screen_x(art::gate, art::bar_y);
         const i32 y = screen_y(art::gate, art::bar_y) - art::bar_z - ((t[6] * art::lift) >> 10) - chatter;
-        place(frame, art::bar_left, x, y, unit, 0, keep);
-        place(frame, art::bar_right, x, y, unit, 0, keep);
-        place(frame, art::bar_top, x, y, unit, 0, keep);
+        place(frame, art::bar_left, x, y, unit, 0, opxy::draw::Paint::keep);
+        place(frame, art::bar_right, x, y, unit, 0, opxy::draw::Paint::keep);
+        place(frame, art::bar_top, x, y, unit, 0, opxy::draw::Paint::keep);
     }
     // SLIT: the light's line across the track, wider as the slit widens
     for (i32 k = 0; k < 16; ++k) {
-        if (k == slit + 8) place(frame, art::slit_0 + static_cast<u32>(k), screen_x(art::gate, art::track_y), screen_y(art::gate, art::track_y), unit, 0, keep);
+        if (k == slit + 8) place(frame, art::slit_0 + static_cast<u32>(k), screen_x(art::gate, art::track_y), screen_y(art::gate, art::track_y), unit, 0, opxy::draw::Paint::keep);
         else hide(frame, art::slit_0 + static_cast<u32>(k));
     }
 
@@ -950,21 +950,21 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
         caption(text_, captions[m][i], t[i], i == 0 ? tune : 0);
         copy(values[i], header_capacity, text_);
     }
-    if (input.shift) {
+    if (input.isShiftHeld()) {
         static const char* const chokes[4] = {"none", "1", "2", "3"};
         char pan[header_capacity + 1], level[header_capacity + 1], sends[2][header_capacity + 1], tune_[header_capacity + 1], slit_[header_capacity + 1];
-        number(pan, input.pan, "");
-        number(level, input.level, "dB");
+        number(pan, input.pan(), "");
+        number(level, input.level(), "dB");
         for (u32 k = 0; k < 2; ++k) {
             // SDK 1.15: 0 follows the track's send (TRK), else the key's percent + 1.
-            const i32 percent = input.pad[2 + k] - 1;
+            const i32 percent = input.pad(2 + k) - 1;
             if (percent >= 0) number(sends[k], percent > 100 ? 100 : percent, "");
             else copy(sends[k], header_capacity + 1, "TRK");
         }
         signed_text(tune_, tune);
         signed_text(slit_, slit);
         static const char* const shift_titles[2][4] = {{"MACHINE", "CHOKE", "PAN", "LEVEL"}, {"TUNE", "SLIT", "FX I", "FX II"}};
-        const char* const shift_values[2][4] = {{names[m], chokes[input.choices[1] & 3u], pan, level}, {tune_, slit_, sends[0], sends[1]}};
+        const char* const shift_values[2][4] = {{names[m], chokes[input.choice(1) & 3u], pan, level}, {tune_, slit_, sends[0], sends[1]}};
         for (u32 line = 0; line < 2; ++line)
             for (u32 c = 0; c < 4; ++c) {
                 titles[4 * line + c] = shift_titles[line][c];
@@ -972,7 +972,7 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
             }
     }
     page_header(state.header, input, frame, titles, values, art::header_node);
-    if (input.shift) {
+    if (input.isShiftHeld()) {
         // a model name longer than a header value holds (ORNAMENT) is written in full
         for (u32 slot = 4; slot <= 12; slot += 8)
             if (begins(names[m], frame.texts[slot].chars)) copy(frame.texts[slot].chars, text_capacity, names[m]);

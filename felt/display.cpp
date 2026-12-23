@@ -77,7 +77,7 @@ enum Code : u32 { black = 0, e1 = 1, e2 = 3, e3 = 5, e4 = 7, string_mid = 9, str
                   hair1 = 13, hair2 = 14, thread = 15 };
 template <class F>
 inline void at(F& f, u32 node, i32 x, i32 y, i32 z, i32 scale, u32 shade) {
-    place(f, node, iso_x(x, y), iso_y(x, y, z), clampi(scale, 64, 2 * unit), shade, fill_and_stroke);
+    place(f, node, iso_x(x, y), iso_y(x, y, z), clampi(scale, 64, 2 * unit), shade, opxy::draw::Paint::fill_and_stroke);
 }
 // A box: its left, right and top faces about one pivot, the right a ramp step darker.
 template <class F>
@@ -268,7 +268,7 @@ inline void string_line(F& f, u32 p, i32 y, i32 xb, i32 amp, i32 px, i32 pull, u
         ribbon(f, p, cx, cy, 360);
         f.paths[p].key = key;
     }
-    place(f, p, ox, oy, 2 * unit, shade, stroke);
+    place(f, p, ox, oy, 2 * unit, shade, opxy::draw::Paint::stroke);
 }
 // CHAIN's chain, along y at x: from the peg's top over the three strings,
 // sagging between them, and draped off the last onto the plate. Its height
@@ -305,25 +305,25 @@ inline void display_reset(DisplayState& state) {
     state.spare = 0;
 }
 
-inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) {
-    const u32 m = input.model < model_count ? input.model : 0;
+inline void display(DisplayState& state, const opxy::KitScreenInput& input, Frame& frame) {
+    const u32 m = input.model() < model_count ? input.model() : 0;
     i32 t[8], raw[8];
     for (u32 i = 0; i < 8; ++i) {
-        const u32 r = input.slots[i] < 0 ? 0u : static_cast<u32>(input.slots[i]) >> 24;
+        const u32 r = input.slots()[i] < 0 ? 0u : static_cast<u32>(input.slots()[i]) >> 24;
         raw[i] = static_cast<i32>(r > 127 ? 127 : r);
         t[i] = (raw[i] * 8257) >> 10;   // Q10, 127 -> 1024
     }
-    const i32 tune = clampi(input.pad[0], -16, 15);
-    const i32 soft = clampi(input.pad[1], 0, 15) * 68;   // Q10
-    const bool still = input.reduced_motion != 0;
+    const i32 tune = clampi(input.pad(0), -16, 15);
+    const i32 soft = clampi(input.pad(1), 0, 15) * 68;   // Q10
+    const bool still = input.reducedMotion() != 0;
     const i32 pedal = t[6], age_ = t[7];
 
     // --- the hit: the selected key's notes only
-    const i32 step = clampi(input.elapsed, 0, 1024);
-    const bool baseline = !state.initialized || state.track != input.track;
-    const bool fresh = !baseline && input.note_serial != state.serial;
-    state.serial = input.note_serial;
-    state.track = input.track;
+    const i32 step = clampi(input.elapsed(), 0, 1024);
+    const bool baseline = !state.initialized || state.track != input.track().firmwareIndex();
+    const bool fresh = !baseline && input.noteSerial() != state.serial;
+    state.serial = input.noteSerial();
+    state.track = input.track().firmwareIndex();
     state.initialized = 1;
     if (baseline) state.age = 1 << 24;
     else if (fresh) state.age = 0;
@@ -660,7 +660,7 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
             ribbon(frame, 3, cx, cy, h);
             frame.paths[3].key = key;
         }
-        place(frame, 3, ox, oy, 2 * unit, hair1, stroke);
+        place(frame, 3, ox, oy, 2 * unit, hair1, opxy::draw::Paint::stroke);
         const i32 shake_t = secs(shape::along(shape::shake, t[3] * 64));
         i32 env = 0;
         if (active && age < shake_t + 120) {
@@ -732,7 +732,7 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
             ribbon(frame, 3, cx, cy, 300);
             frame.paths[3].key = key;
         }
-        place(frame, 3, ox, oy, 2 * unit, thread, stroke);
+        place(frame, 3, ox, oy, 2 * unit, thread, opxy::draw::Paint::stroke);
         sx = prep_x; sy = yt; sz = zt + 1536; sl = 600;
     }
     if (m != M::CHAIN && m != M::BOW) {
@@ -760,21 +760,21 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
         titles[i] = labels[m][i];
         caption(values[i], captions[m][i], t[i], i == 0 ? tune : 0);
     }
-    if (input.shift) {
+    if (input.isShiftHeld()) {
         static const char* const chokes[4] = {"none", "1", "2", "3"};
         char pan[cap], level[cap], sends[2][cap], tune_[cap], soft_[cap];
-        number(pan, input.pan, "");
-        number(level, input.level, "dB");
+        number(pan, input.pan(), "");
+        number(level, input.level(), "dB");
         for (u32 k = 0; k < 2; ++k) {
             // SDK 1.15: 0 follows the track's send (TRK), else the key's percent + 1.
-            const i32 percent = input.pad[2 + k] - 1;
+            const i32 percent = input.pad(2 + k) - 1;
             if (percent >= 0) number(sends[k], percent > 100 ? 100 : percent, "");
             else copy(sends[k], cap, "TRK");
         }
-        tune_text(tune_, input.pad[0]);
-        soft_text(soft_, input.pad[1]);
+        tune_text(tune_, input.pad(0));
+        soft_text(soft_, input.pad(1));
         static const char* const shift_titles[2][4] = {{"MACHINE", "CHOKE", "PAN", "LEVEL"}, {"TUNE", "SOFT", "FX I", "FX II"}};
-        const char* const shift_values[2][4] = {{names[m], chokes[input.choices[1] & 3u], pan, level}, {tune_, soft_, sends[0], sends[1]}};
+        const char* const shift_values[2][4] = {{names[m], chokes[input.choice(1) & 3u], pan, level}, {tune_, soft_, sends[0], sends[1]}};
         for (u32 line = 0; line < 2; ++line)
             for (u32 c = 0; c < 4; ++c) {
                 titles[4 * line + c] = shift_titles[line][c];

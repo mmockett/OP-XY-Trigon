@@ -1,7 +1,7 @@
 #pragma once
 // FELT's kit: its twelve models, their eight controls, and the 24 keys'
 // default sounds (keys 53..76, laid out as stock's drum kits are).
-#include <opxy/types.hpp>
+#include <opxy/core/Types.hpp>
 
 namespace felt {
 namespace kit {
